@@ -1,0 +1,7 @@
+{
+  "attribute.name.oa.thorns": "Thorns",
+  "attribute.name.oa.damage_absorption": "Damage Absorption",
+  "death.attack.oa.damage_absorption": "%1$s died protecting someone",
+  "key.categories.oa": "OA",
+  "key.oa.damage_absorption": "Mark for Damage Absorption"
+}
