@@ -1,0 +1,102 @@
+package com.dsalexan.oa.client;
+
+import com.dsalexan.oa.OA;
+import com.dsalexan.oa.capabilities.damage_absorption.DamageAbsorptionCapability;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+
+@Mod.EventBusSubscriber(modid = OA.MOD_ID, value = Dist.CLIENT)
+public class NameplateRenderer {
+    private static final ResourceLocation PARTY_MEMBER_ICON = ResourceLocation.fromNamespaceAndPath(OA.MOD_ID, "textures/gui/party_member_icon_7.png");
+    private static final int ICON_HEIGHT = 8;
+    private static final int ICON_WIDTH = 8;
+    private static final int ICON_GAP = 1; // Gap between icon and nameplate
+
+    @SubscribeEvent
+    public static void onRenderNameplate(RenderLivingEvent.Post<Player, ?> event) {
+        Minecraft instance = Minecraft.getInstance();
+        if (instance.player == null) return;
+        if (!ClientPartyData.isInAParty()) return;
+
+        Entity entity = event.getEntity();
+        if (!ClientPartyData.isMember(entity.getUUID())) return;
+
+        PoseStack stack = event.getPoseStack();
+
+        stack.pushPose();
+
+        String playerName = entity.getName().getString();
+        int nameplateWidth = instance.font.width(playerName);        
+        int nameplateHeight = instance.font.lineHeight;
+        
+        // Move to nameplate height
+        stack.translate(0, entity.getBbHeight() + 0.4, 0);
+        stack.mulPose(instance.getEntityRenderDispatcher().cameraOrientation());
+        stack.mulPose(Axis.YP.rotationDegrees(180)); // flip to face camera
+        float scale = 0.025f;
+        stack.scale(scale, scale, scale);
+        
+        // Position icon to the left of the nameplate with a small gap
+        int iconOffset = -(nameplateWidth / 2 + ICON_WIDTH + ICON_GAP);
+        stack.translate(iconOffset, 0, 0);
+
+        VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(PARTY_MEMBER_ICON));
+
+        int light = 15728880; // full brightness
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+
+        Matrix4f position = stack.last().pose();
+        Matrix3f normal = stack.last().normal();
+
+        int halfWidth = ICON_WIDTH / 2;
+        int halfHeight = ICON_HEIGHT / 2;
+
+        buffer.vertex(position, -halfWidth, -halfHeight, 0)
+                .color(255, 255, 255, 255)
+                .uv(0, 1)
+                .overlayCoords(overlay)
+                .uv2(light)
+                .normal(normal, 0, 1, 0)
+                .endVertex();
+
+        buffer.vertex(position, -halfWidth, halfHeight, 0)
+                .color(255, 255, 255, 255)
+                .uv(0, 0)
+                .overlayCoords(overlay)
+                .uv2(light)
+                .normal(normal, 0, 1, 0)
+                .endVertex();
+
+        buffer.vertex(position, halfWidth, halfHeight, 0)
+                .color(255, 255, 255, 255)
+                .uv(1, 0)
+                .overlayCoords(overlay)
+                .uv2(light)
+                .normal(normal, 0, 1, 0)
+                .endVertex();
+
+        buffer.vertex(position, halfWidth, -halfHeight, 0)
+                .color(255, 255, 255, 255)
+                .uv(1, 1)
+                .overlayCoords(overlay)
+                .uv2(light)
+                .normal(normal, 0, 1, 0)
+                .endVertex();
+
+        stack.popPose();
+    }
+}

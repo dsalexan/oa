@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 
 public class ModDamageTypes {
     public static final ResourceKey<DamageType> DAMAGE_ABSORPTION = ResourceKey.create(
-            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OAMod.MOD_ID, "damage_absorption")
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OA.MOD_ID, "damage_absorption")
     );
 
     public static DamageSource damageAbsorption(Level level, @Nullable Entity direct, @Nullable Entity indirect) {

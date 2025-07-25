@@ -7,6 +7,6 @@ import net.minecraft.world.damagesource.DamageType;
 
 public class ModTags {
     public static final TagKey<DamageType> NO_THORNS = TagKey.create(
-            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OAMod.MOD_ID, "no_thorns")
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OA.MOD_ID, "no_thorns")
     );
 }

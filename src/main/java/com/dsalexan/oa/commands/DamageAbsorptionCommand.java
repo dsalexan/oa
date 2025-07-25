@@ -13,9 +13,8 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.util.LazyOptional;
 
-public class CommandDamageAbsorption {
+public class DamageAbsorptionCommand {
     private static final SuggestionProvider<CommandSourceStack> ACTION_SUGGESTIONS = (ctx, builder) ->
             SharedSuggestionProvider.suggest(new String[]{"mark", "unmark"}, builder);
 
@@ -24,7 +23,7 @@ public class CommandDamageAbsorption {
                 .then(Commands.argument("action", StringArgumentType.word())
                         .suggests(ACTION_SUGGESTIONS)
                         .then(Commands.argument("entity", EntityArgument.player())
-                                .executes(CommandDamageAbsorption::handleCommand)));
+                                .executes(DamageAbsorptionCommand::handleCommand)));
     }
 
     private static int handleCommand(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

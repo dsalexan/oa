@@ -7,7 +7,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 public class ModAttributes {
-    public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, OAMod.MOD_ID);
+    public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(ForgeRegistries.ATTRIBUTES, OA.MOD_ID);
 
     public static final RegistryObject<Attribute> THORNS = ATTRIBUTES.register("thorns", () ->
             new RangedAttribute("attribute.name.oa.thorns", 0.0D, 0.0D, 100.0D).setSyncable(true)

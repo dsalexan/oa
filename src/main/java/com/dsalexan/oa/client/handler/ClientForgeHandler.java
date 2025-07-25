@@ -1,14 +1,10 @@
 package com.dsalexan.oa.client.handler;
 
-import com.dsalexan.oa.OAMod;
+import com.dsalexan.oa.OA;
 import com.dsalexan.oa.client.Keybindings;
-import com.dsalexan.oa.config.CommonConfig;
-import com.dsalexan.oa.network.ModMessages;
+import com.dsalexan.oa.network.NetworkHandler;
 import com.dsalexan.oa.network.PacketDamageAbsorptionMarkEntity;
-import com.dsalexan.oa.network.PacketSyncDamageAbsorptionMarked;
-import com.google.common.graph.EndpointPair;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.TamableAnimal;
@@ -25,9 +21,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
 
-@Mod.EventBusSubscriber(modid = OAMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = OA.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientForgeHandler {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -70,7 +65,7 @@ public class ClientForgeHandler {
 
         if (entityHit != null) {
             Entity entity = entityHit.getEntity();
-            ModMessages.CHANNEL.sendToServer(new PacketDamageAbsorptionMarkEntity(entity.getId()));
+            NetworkHandler.CHANNEL.sendToServer(new PacketDamageAbsorptionMarkEntity(entity.getId()));
         }
     }
 }

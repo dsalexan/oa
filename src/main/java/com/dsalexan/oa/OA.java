@@ -1,8 +1,9 @@
 package com.dsalexan.oa;
 
-import com.dsalexan.oa.commands.CommandDamageAbsorption;
+import com.dsalexan.oa.commands.DamageAbsorptionCommand;
+import com.dsalexan.oa.commands.PartyCommand;
 import com.dsalexan.oa.config.CommonConfig;
-import com.dsalexan.oa.network.ModMessages;
+import com.dsalexan.oa.network.NetworkHandler;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.world.entity.EntityType;
@@ -19,15 +20,14 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
 // The value here should match an entry in the META-INF/mods.toml file
-@Mod(OAMod.MOD_ID)
-public class OAMod
-{
+@Mod(OA.MOD_ID)
+public class OA {
     // Define mod id in a common place for everything to reference
     public static final String MOD_ID = "oa";
     // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public OAMod(FMLJavaModLoadingContext context)
+    public OA(FMLJavaModLoadingContext context)
     {
         // Get the MOD event bus statically.
         IEventBus modEventBus = context.getModEventBus();
@@ -57,10 +57,13 @@ public class OAMod
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(CommandDamageAbsorption.register());
+        event.getDispatcher().register(DamageAbsorptionCommand.register());
+        event.getDispatcher().register(PartyCommand.register());
     }
 
     private void onFMLCommonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(ModMessages::register);
+        event.enqueueWork(NetworkHandler::register);
     }
+
+
 }

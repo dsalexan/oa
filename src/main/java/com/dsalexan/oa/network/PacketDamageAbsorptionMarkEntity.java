@@ -7,12 +7,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 
-import java.util.UUID;
 import java.util.function.Supplier;
 
 public record PacketDamageAbsorptionMarkEntity(int entityID) {
@@ -52,7 +49,7 @@ public record PacketDamageAbsorptionMarkEntity(int entityID) {
             else sender.displayClientMessage(Component.literal("❌ Unmarked " + target.getName().getString() + " from protection."), false);
 
             // sync state with client
-            ModMessages.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> target), new PacketSyncDamageAbsorptionMarked(target.getId(), target.getUUID(), !isMarked));
+            NetworkHandler.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> target), new PacketSyncDamageAbsorptionMarked(target.getId(), target.getUUID(), !isMarked));
         });
 
         context.get().setPacketHandled(true);

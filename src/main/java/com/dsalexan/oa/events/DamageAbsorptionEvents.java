@@ -1,10 +1,10 @@
 package com.dsalexan.oa.events;
 
-import com.dsalexan.oa.OAMod;
+import com.dsalexan.oa.OA;
 import com.dsalexan.oa.capabilities.damage_absorption.DamageAbsorptionCapability;
 import com.dsalexan.oa.capabilities.damage_absorption.DamageAbsorptionData;
 import com.dsalexan.oa.config.CommonConfig;
-import com.dsalexan.oa.network.ModMessages;
+import com.dsalexan.oa.network.NetworkHandler;
 import com.dsalexan.oa.network.PacketSyncDamageAbsorptionMarked;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -27,7 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = OAMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = OA.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class DamageAbsorptionEvents {
     private static final long SYNC_COOLDOWN_MS = 5_000;
     // protectorUUID -> marketTargetUUID -> Timestamp
@@ -60,7 +60,7 @@ public class DamageAbsorptionEvents {
             double distance = protector.distanceToSqr(target);
             if (distance > range * range) continue;
 
-            ModMessages.CHANNEL.send(
+            NetworkHandler.CHANNEL.send(
                     PacketDistributor.PLAYER.with(() -> protector),
                     new PacketSyncDamageAbsorptionMarked(target.getId(), target.getUUID(), true)
             );
@@ -74,7 +74,7 @@ public class DamageAbsorptionEvents {
         if (!(event.getObject() instanceof Player player)) return;
 
         event.addCapability(
-                ResourceLocation.fromNamespaceAndPath(OAMod.MOD_ID, "damage_absorption"),
+                ResourceLocation.fromNamespaceAndPath(OA.MOD_ID, "damage_absorption"),
                 new ICapabilitySerializable<CompoundTag>() {
                     final DamageAbsorptionData instance = new DamageAbsorptionData();
                     final LazyOptional<DamageAbsorptionData> optional = LazyOptional.of(() -> instance);

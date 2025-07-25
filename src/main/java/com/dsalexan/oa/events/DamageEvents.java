@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.*;
 
-@Mod.EventBusSubscriber(modid = OAMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = OA.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class DamageEvents {
     private static final Set<UUID> JUST_DAMAGED_FROM_DAMAGE_ABSORPTION = Collections.newSetFromMap(new WeakHashMap<>());
 

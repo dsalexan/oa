@@ -15,6 +15,7 @@ license="${mod_license}"
 # If your mod is purely client-side and has no multiplayer functionality (be it dedicated servers or Open to LAN),
 # set this to true, and Forge will set the correct displayTest for you and skip loading your mod on dedicated servers.
 #clientSideOnly=true #optional - defaults to false if absent
+
 # A list of mods - how many allowed here is determined by the individual mod loader
 [[mods]] #mandatory
 # The modid of the mod
@@ -57,6 +58,7 @@ description='''${mod_description}'''
     ordering="NONE"
     # Side this dependency is applied on - BOTH, CLIENT, or SERVER
     side="BOTH"
+
 # Here's another dependency
 [[dependencies.${mod_id}]]
     modId="minecraft"
@@ -65,6 +67,27 @@ description='''${mod_description}'''
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+#[[dependencies.${mod_id}]]
+#    modId="hardcorerevival"
+#    mandatory=true
+#    versionRange="[12.0.8,)"
+#    ordering="AFTER"
+#    side="BOTH"
+
+#[[dependencies.${mod_id}]]
+#    modId="irons_spellbooks"
+#    mandatory=true
+#    versionRange="[${irons_spells_version},)"
+#    ordering="AFTER"
+#    side="BOTH"
+
+#[[dependencies.${mod_id}]]
+#    modId="epicfight"
+#    mandatory=true
+#    versionRange="[20.11.8,)"
+#    ordering="AFTER"
+#    side="BOTH"
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
