@@ -44,12 +44,11 @@ public class DamageAbsorptionCapability {
         return CapabilitySetData.SET;
     }
 
-    /**
-     * Checks if protector player marked target entity
-     * @param target
-     * @param protector
-     * @return
-     */
+    public static boolean has(Entity protector) {
+        LazyOptional<DamageAbsorptionData> lazyDamageAbsorptionData = protector.getCapability(DAMAGE_ABSORPTION_CAPABILITY);
+        return lazyDamageAbsorptionData.isPresent();
+    }
+
     public static boolean isMarked(Entity target, Player protector) {
         if (protector == target) return false;
 

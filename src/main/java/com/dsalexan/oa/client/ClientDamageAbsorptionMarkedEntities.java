@@ -13,6 +13,8 @@ public class ClientDamageAbsorptionMarkedEntities {
 
     private static final long EXPIRY_TIME = 10_000;
 
+    public static boolean isMarked(UUID uuid) { return UUIDToEntityID.containsKey(uuid); }
+
     /** Called by packet sync handler */
     public static void onSync(int entityID, UUID entityUUID, boolean marked) {
         if (marked) {
@@ -37,5 +39,28 @@ public class ClientDamageAbsorptionMarkedEntities {
         }
 
         return Map.copyOf(UUIDToEntityID);
+    }
+
+    public static void logAllEntries() {
+        System.out.println("--- [DEBUG] Map State ---");
+
+        System.out.println("UUIDToEntityID (" + UUIDToEntityID.size() + " entries):");
+        if (UUIDToEntityID.isEmpty()) {
+            System.out.println("  <empty>");
+        } else {
+            for (Map.Entry<UUID, Integer> entry : UUIDToEntityID.entrySet()) {
+                System.out.println("  " + entry.getKey() + " -> " + entry.getValue());
+            }
+        }
+
+        System.out.println("timestamps (" + timestamps.size() + " entries):");
+        if (timestamps.isEmpty()) {
+            System.out.println("  <empty>");
+        } else {
+            for (Map.Entry<UUID, Long> entry : timestamps.entrySet()) {
+                System.out.println("  " + entry.getKey() + " -> " + entry.getValue());
+            }
+        }
+        System.out.println("--- [DEBUG] End of State ---");
     }
 }
