@@ -39,7 +39,8 @@ public class PartyMessageManager {
      * Sends party join notification to all party members.
      */
     public static void sendPlayerJoinedPartyMessage(Party party, UUID joiningPlayerUUID) {
-        String message = MessageFormat.format("§b{0} §bhas joined your party!", PlayerNameCache.fromUUID(joiningPlayerUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(joiningPlayerUUID);
+        String message = MessageFormat.format("§b{0} §bhas joined your party!", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToPartyExcept(party, joiningPlayerUUID, message);
     }
     
@@ -47,7 +48,8 @@ public class PartyMessageManager {
      * Sends confirmation message to the player who joined.
      */
     public static void sendJoinedPartyMessage(UUID joiningPlayerUUID, UUID leaderUUID) {
-        String message = MessageFormat.format("§aYou have joined §e{0}'s §aparty!", PlayerNameCache.fromUUID(leaderUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(leaderUUID);
+        String message = MessageFormat.format("§aYou have joined §e{0}'s §aparty!", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToPlayer(joiningPlayerUUID, message);
     }
     
@@ -55,7 +57,8 @@ public class PartyMessageManager {
      * Sends party leave notification to remaining party members.
      */
     public static void sendPlayerLeftPartyMessage(Party party, UUID leavingPlayerUUID) {
-        String message = MessageFormat.format("§6{0} §6has left the party.", PlayerNameCache.fromUUID(leavingPlayerUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(leavingPlayerUUID);
+        String message = MessageFormat.format("§6{0} §6has left the party.", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToParty(party, message, false);
     }
     
@@ -63,7 +66,8 @@ public class PartyMessageManager {
      * Sends confirmation message to the player who left.
      */
     public static void sendLeftPartyMessage(UUID leavingPlayerUUID, UUID leaderUUID) {
-        String message = MessageFormat.format("§6You have left §e{0}'s §6party.", PlayerNameCache.fromUUID(leaderUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(leaderUUID);
+        String message = MessageFormat.format("§6You have left §e{0}'s §6party.", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToPlayer(leavingPlayerUUID, message);
     }
     
@@ -82,7 +86,8 @@ public class PartyMessageManager {
      * Sends invite sent confirmation to the sender.
      */
     public static void sendInviteSentMessage(UUID senderUUID, UUID targetUUID) {
-        String message = MessageFormat.format("§aInvitation sent to §e{0}§a!", PlayerNameCache.fromUUID(targetUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(targetUUID);
+        String message = MessageFormat.format("§aInvitation sent to §e{0}§a!", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToPlayer(senderUUID, message);
     }
     
@@ -90,8 +95,8 @@ public class PartyMessageManager {
      * Sends invite received notification to the target player.
      */
     public static void sendInviteReceivedMessage(UUID targetUUID, UUID senderUUID) {
-        String senderName = PlayerNameCache.fromUUID(senderUUID);
-        String message = MessageFormat.format("§bYou have been invited to join a party by §e{0}§b! §7Use §f'/party accept' §7to join.", senderName);
+        String cachedSenderName = PlayerNameCache.fromUUID(senderUUID);
+        String message = MessageFormat.format("§bYou have been invited to join a party by §e{0}§b! §7Use §f'/party accept' §7to join.", cachedSenderName != null ? cachedSenderName : "(Unknown)");
         sendToPlayer(targetUUID, message);
     }
     
@@ -99,7 +104,8 @@ public class PartyMessageManager {
      * Sends invite expired message to the target player.
      */
     public static void sendInviteExpiredMessage(UUID targetUUID, UUID senderUUID) {
-        String message = MessageFormat.format("§cYour party invite from §e{0} §chas expired.", PlayerNameCache.fromUUID(senderUUID));
+        String cachedSenderName = PlayerNameCache.fromUUID(senderUUID);
+        String message = MessageFormat.format("§cYour party invite from §e{0} §chas expired.", cachedSenderName != null ? cachedSenderName : "(Unknown)");
         sendToPlayer(targetUUID, message);
     }
     
@@ -107,7 +113,8 @@ public class PartyMessageManager {
      * Sends invite accepted notification to the party leader.
      */
     public static void sendInviteAcceptedMessage(UUID leaderUUID, UUID acceptedPlayerUUID) {
-        String message = MessageFormat.format("§a{0} §ahas joined your party!", PlayerNameCache.fromUUID(acceptedPlayerUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(acceptedPlayerUUID);
+        String message = MessageFormat.format("§a{0} §ahas joined your party!", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToPlayer(leaderUUID, message);
     }
     
@@ -133,7 +140,8 @@ public class PartyMessageManager {
      * Sends "target already in party" error message.
      */
     public static void sendTargetAlreadyInPartyMessage(UUID senderUUID, UUID targetUUID) {
-        String message = MessageFormat.format("§c§e{0} §cis already in a party.", PlayerNameCache.fromUUID(targetUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(targetUUID);
+        String message = MessageFormat.format("§c§e{0} §cis already in a party.", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToPlayer(senderUUID, message);
     }
     
@@ -169,7 +177,8 @@ public class PartyMessageManager {
      * Sends "no valid invite from specific player" error message.
      */
     public static void sendNoValidInviteFromPlayerMessage(UUID playerUUID, UUID fromPlayerUUID) {
-        String message = MessageFormat.format("§cNo valid invitation found from §e{0} §cor invitation has expired.", PlayerNameCache.fromUUID(fromPlayerUUID));
+        String cachedPlayerName = PlayerNameCache.fromUUID(fromPlayerUUID);
+        String message = MessageFormat.format("§cNo valid invitation found from §e{0} §cor invitation has expired.", cachedPlayerName != null ? cachedPlayerName : "(Unknown)");
         sendToPlayer(playerUUID, message);
     }
     
@@ -196,6 +205,7 @@ public class PartyMessageManager {
             if (!first) message.append("§7, ");
 
             String memberName = PlayerNameCache.fromUUID(memberUUID);
+            if (memberName == null) memberName = "§7§o(Offline)";
             if (memberUUID.equals(party.getLeader())) message.append("§e").append(memberName).append(" §6(Leader)");
             else message.append("§f").append(memberName);
             

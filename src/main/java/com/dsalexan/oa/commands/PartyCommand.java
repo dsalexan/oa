@@ -60,7 +60,7 @@ public class PartyCommand {
 
         switch (action.toLowerCase()) {
             case "create" -> {
-                if (PartyManager.isInParty(playerUUID)) {
+                if (PartyManager.isInAParty(playerUUID)) {
                     PartyMessageManager.sendAlreadyInPartyMessage(playerUUID);
                     return 0;
                 }
@@ -73,7 +73,7 @@ public class PartyCommand {
                 }
             }
             case "leave" -> {
-                if (!PartyManager.isInParty(playerUUID)) {
+                if (!PartyManager.isInAParty(playerUUID)) {
                     PartyMessageManager.sendNotInPartyMessage(playerUUID);
                     return 0;
                 }
@@ -85,7 +85,7 @@ public class PartyCommand {
                 return 0;
             }
             case "accept" -> {
-                if (PartyManager.isInParty(playerUUID)) {
+                if (PartyManager.isInAParty(playerUUID)) {
                     PartyMessageManager.sendAlreadyInPartyMessage(playerUUID);
                     return 0;
                 }
@@ -103,7 +103,7 @@ public class PartyCommand {
                 }
             }
             case "list" -> {
-                if (!PartyManager.isInParty(playerUUID)) {
+                if (!PartyManager.isInAParty(playerUUID)) {
                     PartyMessageManager.sendNotInPartyMessage(playerUUID);
                     return 0;
                 }
@@ -134,7 +134,7 @@ public class PartyCommand {
 
         switch (action.toLowerCase()) {
             case "invite" -> {
-                if (!PartyManager.isInParty(playerUUID)) {
+                if (!PartyManager.isInAParty(playerUUID)) {
                     PartyMessageManager.sendNotInPartyMessage(playerUUID);
                     return 0;
                 }
@@ -142,7 +142,7 @@ public class PartyCommand {
                     PartyMessageManager.sendCannotInviteSelfMessage(playerUUID);
                     return 0;
                 }
-                if (PartyManager.isInParty(targetUUID)) {
+                if (PartyManager.isInAParty(targetUUID)) {
                     PartyMessageManager.sendTargetAlreadyInPartyMessage(playerUUID, targetUUID);
                     return 0;
                 }
@@ -156,7 +156,7 @@ public class PartyCommand {
                 }
             }
             case "accept" -> {
-                if (PartyManager.isInParty(playerUUID)) {
+                if (PartyManager.isInAParty(playerUUID)) {
                     PartyMessageManager.sendAlreadyInPartyMessage(playerUUID);
                     return 0;
                 }

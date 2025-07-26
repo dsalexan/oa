@@ -1,6 +1,7 @@
 package com.dsalexan.oa.modules.party;
 
 import com.dsalexan.oa.OA;
+import com.dsalexan.oa.events.PartyMembershipChangedEvent;
 import com.dsalexan.oa.network.NetworkHandler;
 import com.dsalexan.oa.network.party.S2CPartySyncPacket;
 import com.dsalexan.oa.utils.DistanceUtils;
@@ -9,6 +10,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -16,6 +19,7 @@ import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
@@ -132,6 +136,15 @@ public class PartyManager {
 
     // #endregion
 
+    /**
+     * Fires a PartyMembershipChangedEvent for the given affected players.
+     * @param affectedPlayerUUIDs List of player UUIDs whose party membership changed
+     */
+    private static void firePartyMembershipChangedEvent(List<UUID> affectedPlayerUUIDs) {
+        PartyMembershipChangedEvent event = new PartyMembershipChangedEvent(affectedPlayerUUIDs);
+        MinecraftForge.EVENT_BUS.post(event);
+    }
+
     // #region Accessors
 
     /**
@@ -140,7 +153,7 @@ public class PartyManager {
      * @param player The UUID of the player to check
      * @return true if the player is in a party, false otherwise
      */
-    public static boolean isInParty(UUID player) {
+    public static boolean isInAParty(UUID player) {
         buildCache();
 
         return playerToParty.containsKey(player);
@@ -191,13 +204,16 @@ public class PartyManager {
      * @return true if the party was successfully created, false if the player is already in a party
      */
     public static boolean createParty(UUID leader) {
-        if (isInParty(leader)) return false;
+        if (isInAParty(leader)) return false;
 
         Party party = new Party(leader);
         partiesByLeader.put(leader, party);  // Source of truth
         addToCache(leader, party);           // Cache
         syncPartyToAllMembers(party);        // Client sync
         handlePartyDataChanged();            // Storage
+
+        // Fire event for the new party leader
+        firePartyMembershipChangedEvent(List.of(leader));
 
         return true;
     }
@@ -212,7 +228,7 @@ public class PartyManager {
      */
     public static boolean addPlayerToParty(UUID playerUUID, UUID leaderUUID) {
         Party party = getParty(leaderUUID); // Cache
-        if (party == null || isInParty(playerUUID)) return false;
+        if (party == null || isInAParty(playerUUID)) return false;
 
         party.addMember(playerUUID);         // Update party object
         addToCache(playerUUID, party);       // Cache
@@ -222,6 +238,10 @@ public class PartyManager {
         // Send notifications using the message manager
         PartyMessageManager.sendPlayerJoinedPartyMessage(party, playerUUID);
         PartyMessageManager.sendJoinedPartyMessage(playerUUID, leaderUUID);
+
+        // Fire event for all affected players (new member + existing members)
+        List<UUID> affectedPlayers = new ArrayList<>(party.getMembers());
+        firePartyMembershipChangedEvent(affectedPlayers);
 
         return true;
     }
@@ -237,6 +257,9 @@ public class PartyManager {
         Party party = getParty(player); // Cache
         if (party == null) return;
 
+        // Collect affected players before removing
+        List<UUID> affectedPlayers = new ArrayList<>(party.getMembers());
+
         party.removeMember(player);          // Update party object
         removeFromCache(player);             // Cache
         clearPartyOnClient(player);          // Client sync
@@ -248,6 +271,9 @@ public class PartyManager {
             // Send notifications using the message manager
             PartyMessageManager.sendPlayerLeftPartyMessage(party, player);
             PartyMessageManager.sendLeftPartyMessage(player, party.getLeader());
+            
+            // Fire event for remaining members
+            firePartyMembershipChangedEvent(affectedPlayers);
         }
     }
 
@@ -258,6 +284,9 @@ public class PartyManager {
      * @param party The party to disband
      */
     public static void disbandParty(Party party) {
+        // Collect affected players before disbanding
+        List<UUID> affectedPlayers = new ArrayList<>(party.getMembers());
+        
         // Send notification using the message manager
         PartyMessageManager.sendPartyDisbandedMessage(party);
 
@@ -267,6 +296,9 @@ public class PartyManager {
             clearPartyOnClient(member);             // Client sync
         }
         handlePartyDataChanged();                   // Storage
+
+        // Fire event for all disbanded members
+        firePartyMembershipChangedEvent(affectedPlayers);
     }
 
     // #endregion
@@ -281,7 +313,7 @@ public class PartyManager {
      * @return true if the invite was sent successfully, false if the sender is not in a party or is trying to invite themselves
      */
     public static boolean sendInvite(UUID from, UUID to) {
-        if (!isInParty(from) || from.equals(to)) return false;  // Consistent with our pattern
+        if (!isInAParty(from) || from.equals(to)) return false;  // Consistent with our pattern
         pendingInvites.put(to, new PartyInvite(from, to));
         return true;
     }
@@ -363,24 +395,20 @@ public class PartyManager {
     /**
      * Checks for expired party invites and sends a message to the target player.
      */
-    public static void tickInvites() { 
+    public static void syncExpiredPendingInvites(MinecraftServer server) { 
         if (tickCounter++ < TICK_INTERVAL) return; // ~1 second
         
         tickCounter = 0;
-    
+
         Iterator<Map.Entry<UUID, PartyInvite>> iterator = pendingInvites.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, PartyInvite> entry = iterator.next();
             PartyInvite invite = entry.getValue();
-    
+
             if (invite.isExpired()) {
-                UUID targetId = invite.target;
-                ServerPlayer target = ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayer(targetId);
-                if (target != null) {
-                    // Send notification using the message manager
-                    PartyMessageManager.sendInviteExpiredMessage(targetId, invite.sender);
-                }
-                iterator.remove();
+                ServerPlayer target = server.getPlayerList().getPlayer(invite.target);
+                if (target != null) PartyMessageManager.sendInviteExpiredMessage(invite.target, invite.sender);
+                iterator.remove(); // Remove the expired invite regardless of online status
             }
         }
     }

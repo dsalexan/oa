@@ -1,6 +1,5 @@
 package com.dsalexan.oa;
 
-import com.dsalexan.oa.commands.DamageAbsorptionCommand;
 import com.dsalexan.oa.commands.PartyCommand;
 import com.dsalexan.oa.config.CommonConfig;
 import com.dsalexan.oa.network.NetworkHandler;
@@ -57,7 +56,6 @@ public class OA {
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(DamageAbsorptionCommand.register());
         event.getDispatcher().register(PartyCommand.register());
     }
 

@@ -3,12 +3,14 @@ package com.dsalexan.oa.events;
 import com.dsalexan.oa.OA;
 import com.dsalexan.oa.config.CommonConfig;
 import com.dsalexan.oa.modules.party.Party;
+import com.dsalexan.oa.modules.party.PartyEffectsManager;
 import com.dsalexan.oa.modules.party.PartyManager;
 import com.dsalexan.oa.network.NetworkHandler;
 import com.dsalexan.oa.network.party.S2CPartyXPNotificationPacket;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerXpEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -20,6 +22,30 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = OA.MOD_ID)
 public class PartyEvents {
+    private static int partyEffectsSyncTickCounter = 0;
+    private static final int PARTY_EFFECTS_SYNC_TICK_INTERVAL = 20; // 1 second
+
+    private static int partyExpiredInvitesSyncTickCounter = 0;
+    private static final int PARTY_EXPIRED_INVITES_SYNC_TICK_INTERVAL = 20; // 1 second
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+
+        var server = event.getServer();
+        
+        partyExpiredInvitesSyncTickCounter++;
+        if (partyExpiredInvitesSyncTickCounter >= PARTY_EXPIRED_INVITES_SYNC_TICK_INTERVAL) {
+            partyExpiredInvitesSyncTickCounter = 0;
+            PartyManager.syncExpiredPendingInvites(server);
+        }
+
+        partyEffectsSyncTickCounter++;
+        if (partyEffectsSyncTickCounter >= PARTY_EFFECTS_SYNC_TICK_INTERVAL) {
+            partyEffectsSyncTickCounter = 0;
+            PartyEffectsManager.syncPartyEffectsForAllPlayers(server);
+        }
+    }
 
     /**
      * Syncs party data to a player when they log in.
@@ -31,6 +57,9 @@ public class PartyEvents {
         
         // Sync party data to the newly logged-in player
         PartyManager.syncPartyToPlayer(player.getUUID());
+        
+        // Sync party effects for the player
+        PartyEffectsManager.syncPartyEffectsForPlayer(player);
     }
 
     /**

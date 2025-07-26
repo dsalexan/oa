@@ -2,6 +2,7 @@ package com.dsalexan.oa.client;
 
 import com.dsalexan.oa.OA;
 import com.dsalexan.oa.config.CommonConfig;
+import com.dsalexan.oa.modules.party.PartyEffectType;
 import com.dsalexan.oa.client.ClientPartyData;
 import com.dsalexan.oa.utils.DistanceUtils;
 
@@ -19,6 +20,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = OA.MOD_ID, value = Dist.CLIENT)
@@ -27,9 +29,12 @@ public class PartyHUD {
 
     private static final Minecraft instance = Minecraft.getInstance();
 
-    private static final ResourceLocation PARTY_MEMBER_ICON = ResourceLocation.fromNamespaceAndPath(OA.MOD_ID, "textures/gui/party_member_icon_2.png");
+    private static final ResourceLocation PARTY_MEMBER_ICON = ResourceLocation.fromNamespaceAndPath(OA.MOD_ID, "textures/gui/party_member_icon_8.png");
     private static final int ICON_HEIGHT = 8;
     private static final int ICON_WIDTH = 8;
+    
+    private static final ResourceLocation DAMAGE_ABSORPTION_ICON = ResourceLocation.fromNamespaceAndPath(OA.MOD_ID, "textures/gui/damage_absorption_icon_2.png");
+    private static final int ICON_SPACING = 1;
 
     @SubscribeEvent
     public static void onRenderGUIOverlay(RenderGuiOverlayEvent.Post event) {
@@ -75,6 +80,7 @@ public class PartyHUD {
 
             int offsetX = 0;
 
+            // Render party member icon
             event.getGuiGraphics().blit(
                     PARTY_MEMBER_ICON,       // texture
                     x + offsetX, y,             // screen position
@@ -82,16 +88,35 @@ public class PartyHUD {
                     ICON_WIDTH, ICON_HEIGHT,             // width/height on screen
                     ICON_WIDTH, ICON_HEIGHT              // texture size
             );
-            offsetX += ICON_WIDTH + 2;
+            offsetX += ICON_WIDTH + ICON_SPACING;
+
+            // Render outgoing party effects icons
+            Set<PartyEffectType> outgoingPartyEffects = ClientPartyData.getOutgoingPartyEffects(player.getUUID(), otherPlayer.getUUID());
+            for (PartyEffectType effectType : outgoingPartyEffects) {
+                ResourceLocation icon;
+                switch (effectType) {
+                    case DAMAGE_ABSORPTION:
+                        icon = DAMAGE_ABSORPTION_ICON;
+                        break;
+                    default:
+                        icon = PARTY_MEMBER_ICON;
+                        break;
+                }
+
+                event.getGuiGraphics().blit(
+                        icon,
+                        x + offsetX, y,
+                        0, 0,
+                        ICON_WIDTH, ICON_HEIGHT,
+                        ICON_WIDTH, ICON_HEIGHT
+                );
+                offsetX += ICON_WIDTH + ICON_SPACING;
+            }
+
+            offsetX += ICON_SPACING;
             
             String baseText = "";
-            // Distant but within XP range: name only
-            if (distance > CommonConfig.partyDistantThreshold) baseText = name;
-            // Close: full info
-            else {
-                int health = (int) otherPlayer.getHealth();
-                baseText = MessageFormat.format("{0} - HP: {1} - {2}m", name, health, distance);                
-            }
+            baseText = MessageFormat.format("{0}", name);
             event.getGuiGraphics().drawString(instance.font, Component.literal(baseText), x + offsetX, y, 0xFFFFFF);
 
             // Render XP notification if it exists

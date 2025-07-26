@@ -4,6 +4,7 @@ import com.dsalexan.oa.OA;
 
 import com.dsalexan.oa.network.party.S2CPartySyncPacket;
 import com.dsalexan.oa.network.party.S2CPartyXPNotificationPacket;
+import com.dsalexan.oa.network.party.S2CPartyEffectsStatusPacket;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkDirection;
@@ -27,22 +28,6 @@ public class NetworkHandler {
     public static void register() {
         CHANNEL.registerMessage(
                 id++,
-                PacketDamageAbsorptionMarkEntity.class,
-                PacketDamageAbsorptionMarkEntity::encode,
-                PacketDamageAbsorptionMarkEntity::decode,
-                PacketDamageAbsorptionMarkEntity::handle
-        );
-
-        CHANNEL.registerMessage(
-                id++,
-                PacketSyncDamageAbsorptionMarked.class,
-                PacketSyncDamageAbsorptionMarked::encode,
-                PacketSyncDamageAbsorptionMarked::decode,
-                PacketSyncDamageAbsorptionMarked::handle
-        );
-
-        CHANNEL.registerMessage(
-                id++,
                 S2CPartySyncPacket.class,
                 S2CPartySyncPacket::encode,
                 S2CPartySyncPacket::decode,
@@ -56,6 +41,15 @@ public class NetworkHandler {
                 S2CPartyXPNotificationPacket::encode,
                 S2CPartyXPNotificationPacket::decode,
                 S2CPartyXPNotificationPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        );
+
+        CHANNEL.registerMessage(
+                id++,
+                S2CPartyEffectsStatusPacket.class,
+                S2CPartyEffectsStatusPacket::encode,
+                S2CPartyEffectsStatusPacket::decode,
+                S2CPartyEffectsStatusPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
     }

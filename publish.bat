@@ -46,3 +46,4 @@ if %ERRORLEVEL% EQU 0 (
 )
 
 echo Publish process completed!
+exit

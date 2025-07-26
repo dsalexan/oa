@@ -40,7 +40,9 @@ public class PlayerNameCache {
         if (server == null) return "Unknown";
         
         ServerPlayer player = server.getPlayerList().getPlayer(uuid);
-        String playerName = player != null ? player.getName().getString() : "Unknown";
+        if (player == null) return null;
+
+        String playerName = player.getName().getString();
         
         // Cache the result (even "Unknown" to avoid repeated lookups)
         nameCache.put(uuid, playerName);

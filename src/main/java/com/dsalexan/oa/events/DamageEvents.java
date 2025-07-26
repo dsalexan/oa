@@ -1,10 +1,13 @@
 package com.dsalexan.oa.events;
 
 import com.dsalexan.oa.*;
-import com.dsalexan.oa.capabilities.damage_absorption.DamageAbsorptionCapability;
 import com.dsalexan.oa.config.CommonConfig;
+import com.dsalexan.oa.modules.party.PartyManager;
+import com.dsalexan.oa.modules.party.PartyEffectsManager;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -22,6 +25,8 @@ import java.util.*;
 @Mod.EventBusSubscriber(modid = OA.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class DamageEvents {
     private static final Set<UUID> JUST_DAMAGED_FROM_DAMAGE_ABSORPTION = Collections.newSetFromMap(new WeakHashMap<>());
+
+    // #region Thorns Damage Reflection
 
     @SubscribeEvent
     public static void onLivingHurt_Thorns(LivingHurtEvent event) {
@@ -42,25 +47,23 @@ public class DamageEvents {
         }
     }
 
+    // #endregion
+
+    // #region Party Damage Absorption
+
     @SubscribeEvent
     public static void onLivingHurt_DamageAbsorption(LivingHurtEvent event) {
         LivingEntity target = event.getEntity();
+        MinecraftServer server = target.level().getServer();
 
-        // Only protect friendly creatures
-        // TODO: Make this into a tag
-        boolean isValidDamageAbsorptionTarget = target.getType().getCategory() == MobCategory.CREATURE
-                || target.getType().getCategory() == MobCategory.AMBIENT
-                || target instanceof Villager
-                || target instanceof TamableAnimal
-                || target instanceof IronGolem;
+        if (!CommonConfig.damageAbsorptionInPartyEnabled) return; // Check if party-based damage absorption is enabled
+        if (!(target instanceof ServerPlayer targetPlayer)) return; // Only protect players (party members)
+        if (!PartyManager.isInAParty(targetPlayer.getUUID())) return; // Check if target is in a party
 
-        if (!isValidDamageAbsorptionTarget) return;
-
-        // Find nearby protectors that marked the target player
-        List<Player> validProtectors = target.level().getEntitiesOfClass(Player.class,
-                target.getBoundingBox().inflate(CommonConfig.damageAbsorptionRange),
-                protector -> DamageAbsorptionCapability.isMarked(target, protector));
-
+        // Find nearby party members that can protect (using centralized logic)
+        List<ServerPlayer> validProtectors = PartyEffectsManager.findPartyMembersInRange(targetPlayer, CommonConfig.damageAbsorptionRange, protector -> {
+            return protector.getAttributeValue(ModAttributes.DAMAGE_ABSORPTION.get()) > 0;
+        });
         if (validProtectors.isEmpty()) return;
 
         DamageSource originalSource = event.getSource();
@@ -69,7 +72,7 @@ public class DamageEvents {
         float originalDamage = event.getAmount();
 
         float totalAbsorbed = 0f;
-        for (Player protector : validProtectors) {
+        for (ServerPlayer protector : validProtectors) {
             double damageAbsorptionValue = protector.getAttributeValue(ModAttributes.DAMAGE_ABSORPTION.get());
 
             float absorbed = (float)(originalDamage * damageAbsorptionValue);
@@ -86,8 +89,8 @@ public class DamageEvents {
             protector.hurt(damageAbsorptionSource, absorbed);
 
             // Feedback on protector
-            if (protector.level() instanceof ServerLevel server) {
-                server.sendParticles(
+            if (protector.level() instanceof ServerLevel protectorLevel) {
+                protectorLevel.sendParticles(
                         ParticleTypes.DAMAGE_INDICATOR,
                         protector.getX(),
                         protector.getY() + 1.0D,
@@ -116,6 +119,10 @@ public class DamageEvents {
         }
     }
 
+    // #endregion
+
+    // #region Knockback Prevention
+
     @SubscribeEvent
     public static void onLivingKnockBack(LivingKnockBackEvent event) {
         LivingEntity victim = event.getEntity();
@@ -125,4 +132,6 @@ public class DamageEvents {
             event.setCanceled(true);
         }
     }
+
+    // #endregion
 }

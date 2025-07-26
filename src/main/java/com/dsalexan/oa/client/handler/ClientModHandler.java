@@ -15,6 +15,6 @@ public class ClientModHandler {
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-        event.register(Keybindings.INSTANCE.damageAbsorptionKey);
+//        event.register(Keybindings.INSTANCE.damageAbsorptionKey);
     }
 }

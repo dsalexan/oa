@@ -20,13 +20,13 @@ import java.text.MessageFormat;
 // The 'value = Dist.CLIENT' tells Forge to only load this class on the game client.
 @Mod.EventBusSubscriber(modid = OA.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientEvents {
-    private static final int CLEANUP_INTERVAL = 60; // 3 seconds
+    private static final int CLEANUP_NOTIFICATIONS_INTERVAL = 60; // 3 seconds
 
     // Flag to ensure we only try this once per world session.
     private static boolean hasAttemptedToOpen = false;
 
     // Counter for XP notification cleanup (every 60 ticks = 3 seconds)
-    private static int cleanupCounter = 0;
+    private static int cleanupCounterNotifications = 0;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -47,8 +47,9 @@ public class ClientEvents {
     public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         hasAttemptedToOpen = false;
         
-        cleanupCounter = 0;  // Reset cleanup counter
+        cleanupCounterNotifications = 0;  // Reset cleanup counter
         ClientPartyData.cleanupExpiredNotifications();  // Final cleanup
+        
         ClientPartyData.clearParty();  // Clear party data when logging out
 
         OA.LOGGER.info("[" + OA.MOD_ID + "] World unloaded. Ready for next session.");
@@ -95,9 +96,11 @@ public class ClientEvents {
     private static void onClientTick_cleanupExpiredNotifications(Minecraft instance) {
         if (instance.player == null) return;
 
-        if (++cleanupCounter >= CLEANUP_INTERVAL) {
-            ClientPartyData.cleanupExpiredNotifications();
-            cleanupCounter = 0;
-        }
+        if (++cleanupCounterNotifications >= CLEANUP_NOTIFICATIONS_INTERVAL) {
+            ClientPartyData.cleanupExpiredNotifications();  
+            cleanupCounterNotifications = 0;
     }
+    }
+
+
 }
