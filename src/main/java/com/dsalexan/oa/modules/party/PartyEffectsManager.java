@@ -1,6 +1,6 @@
 package com.dsalexan.oa.modules.party;
 
-import com.dsalexan.oa.ModAttributes;
+import com.dsalexan.oa.AttributeRegistry;
 import com.dsalexan.oa.config.CommonConfig;
 import com.dsalexan.oa.network.NetworkHandler;
 import com.dsalexan.oa.network.party.S2CPartyEffectsStatusPacket;
@@ -36,7 +36,7 @@ public class PartyEffectsManager {
         // Check for damage absorption effect (persistent - only active when protectors are nearby)
         if (CommonConfig.damageAbsorptionInPartyEnabled && PartyManager.isInAParty(player.getUUID())) {
             List<ServerPlayer> validProtectors = findPartyMembersInRange(player, CommonConfig.damageAbsorptionRange, protector -> {
-                return protector.getAttributeValue(ModAttributes.DAMAGE_ABSORPTION.get()) > 0;
+                return protector.getAttributeValue(AttributeRegistry.DAMAGE_ABSORPTION.get()) > 0;
             });
 
             if (!validProtectors.isEmpty()) {
@@ -51,7 +51,7 @@ public class PartyEffectsManager {
         // Future effects can be added here:
         // if (CommonConfig.healingAuraEnabled && PartyManager.isInAParty(player.getUUID())) {
         //     List<ServerPlayer> healers = findPartyMembersInRange(player, CommonConfig.healingAuraRange, healer -> {
-        //         return healer.getAttributeValue(ModAttributes.HEALING_AURA.get()) > 0;
+        //         return healer.getAttributeValue(AttributeRegistry.HEALING_AURA.get()) > 0;
         //     });
         //     if (!healers.isEmpty()) {
         //         incomingPartyEffects.put(PartyEffectType.HEALING_AURA, healers.get(0).getUUID());
@@ -60,7 +60,7 @@ public class PartyEffectsManager {
         //
         // if (CommonConfig.shieldProjectionEnabled && PartyManager.isInAParty(player.getUUID())) {
         //     List<ServerPlayer> shielders = findPartyMembersInRange(player, CommonConfig.shieldProjectionRange, shielder -> {
-        //         return shielder.getAttributeValue(ModAttributes.SHIELD_PROJECTION.get()) > 0;
+        //         return shielder.getAttributeValue(AttributeRegistry.SHIELD_PROJECTION.get()) > 0;
         //     });
         //     if (!shielders.isEmpty()) {
         //         incomingPartyEffects.put(PartyEffectType.SHIELD_PROJECTION, shielders.get(0).getUUID());
@@ -82,7 +82,7 @@ public class PartyEffectsManager {
         
         // TODO: Dont calculate effects twice, calculate once and properly handle as incoming/outgoing
         // Check if provider has damage absorption attribute
-        if (provider.getAttributeValue(ModAttributes.DAMAGE_ABSORPTION.get()) > 0) {
+        if (provider.getAttributeValue(AttributeRegistry.DAMAGE_ABSORPTION.get()) > 0) {
             // Find all party members within range that this player is protecting
             List<ServerPlayer> protectedPlayers = findPartyMembersInRange(provider, CommonConfig.damageAbsorptionRange, target -> {
                 // Target must be different from provider

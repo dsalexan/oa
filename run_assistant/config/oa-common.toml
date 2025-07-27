@@ -1,0 +1,15 @@
+#Maximum reach (in block) for damage absorption effect
+#Range: 1.0 ~ 20.0
+damageAbsorptionRange = 5.0
+#Enable automatic damage absorption in a party
+damageAbsorptionInPartyEnabled = true
+#Distance (in blocks) at which party members are considered 'too distant' for general party side effects
+#Range: 1 ~ 1000
+partyDistantThreshold = 20
+#Distance (in blocks) at which party members are considered 'too distant' for xp sharing
+#Range: 1 ~ 1000
+partyXpShareDistanceThreshold = 100
+#Factor of XP that gets shared among party members (0-1). 1 means all XP is shared, 0 means no XP sharing
+#Range: 0.0 ~ 1.0
+partyXpShareFactor = 1.0
+

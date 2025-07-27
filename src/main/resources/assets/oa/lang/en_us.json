@@ -4,5 +4,7 @@
   "key.categories.oa": "OA",
   "death.attack.oa.damage_absorption": "%1$s died protecting a party member",
   "oa.party.protection.active": "Party Protection Active",
-  "oa.party.protection.protectors": "%1$d protector(s) nearby"
+  "oa.party.protection.protectors": "%1$d protector(s) nearby",
+
+  "spell.oa.revivify": "Revivify"
 }

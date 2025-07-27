@@ -1,5 +1,6 @@
 package com.dsalexan.oa.client;
 
+import com.dsalexan.oa.AttributeRegistry;
 import com.dsalexan.oa.OA;
 import com.dsalexan.oa.config.CommonConfig;
 import com.dsalexan.oa.modules.party.PartyManager;
@@ -9,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
@@ -39,7 +39,7 @@ public class PartyProtectionOverlay {
                     if (!PartyManager.isInAParty(protector.getUUID())) return false;
                     
                     // Must have damage absorption attribute
-                    double damageAbsorptionValue = protector.getAttributeValue(com.dsalexan.oa.ModAttributes.DAMAGE_ABSORPTION.get());
+                    double damageAbsorptionValue = protector.getAttributeValue(AttributeRegistry.DAMAGE_ABSORPTION.get());
                     if (damageAbsorptionValue <= 0) return false;
                     
                     // Check if they're in the same party

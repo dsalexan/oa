@@ -2,6 +2,8 @@ package com.dsalexan.oa.network;
 
 import com.dsalexan.oa.OA;
 
+import com.dsalexan.oa.integrations.hardcorerevival.network.C2SHardcoreRevivalRescuePacket;
+import com.dsalexan.oa.integrations.hardcorerevival.network.S2CHardcoreRevivalRescueProcessPacket;
 import com.dsalexan.oa.network.party.S2CPartySyncPacket;
 import com.dsalexan.oa.network.party.S2CPartyXPNotificationPacket;
 import com.dsalexan.oa.network.party.S2CPartyEffectsStatusPacket;
@@ -50,6 +52,24 @@ public class NetworkHandler {
                 S2CPartyEffectsStatusPacket::encode,
                 S2CPartyEffectsStatusPacket::decode,
                 S2CPartyEffectsStatusPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        );
+
+        CHANNEL.registerMessage(
+                id++,
+                C2SHardcoreRevivalRescuePacket.class,
+                C2SHardcoreRevivalRescuePacket::encode,
+                C2SHardcoreRevivalRescuePacket::decode,
+                C2SHardcoreRevivalRescuePacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
+
+        CHANNEL.registerMessage(
+                id++,
+                S2CHardcoreRevivalRescueProcessPacket.class,
+                S2CHardcoreRevivalRescueProcessPacket::encode,
+                S2CHardcoreRevivalRescueProcessPacket::decode,
+                S2CHardcoreRevivalRescueProcessPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
     }

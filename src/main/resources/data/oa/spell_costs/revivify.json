@@ -1,0 +1,6 @@
+{
+  "spell": "oa:revivify",
+  "cost": [
+    { "item": "minecraft:diamond", "count": 64 }
+  ]
+}

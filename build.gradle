@@ -3,6 +3,8 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+    id 'java'
 }
 
 version = mod_version
@@ -79,6 +81,13 @@ minecraft {
                     source sourceSets.main
                 }
             }
+
+            // remap *all* Mixins’ refmaps (yours and any deps) into the names your dev env uses
+            property "mixin.env.remapRefMap", "true"
+            // point at the SRG→MCP map ForgeGradle just created
+            property "mixin.env.refMapRemappingFile", "$projectDir/build/createSrgToMcp/output.srg"
+
+            args "--mixin.config=mixins.oa.json"
         }
 
         client {
@@ -141,6 +150,10 @@ repositories {
     maven { url = "https://maven.architectury.dev/" }
 }
 
+configurations {
+    download
+}
+
 dependencies {
     // Specify the version of Minecraft to use.
     // Any artifact can be supplied so long as it has a "userdev" classifier artifact and is a compatible patcher artifact.
@@ -148,22 +161,24 @@ dependencies {
     // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-common-api:${jei_version}")
     // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-forge-api:${jei_version}")
     // runtimeOnly fg.deobf("mezz.jei:jei-${mc_version}-forge:${jei_version}")
+    compileOnly fg.deobf("dev.emi:emi-forge:${emi_version}")
+    runtimeOnly fg.deobf("dev.emi:emi-forge:${emi_version}")
 
 
     // ----------------------------------------------------------------
     // ## DIRECT DEPENDENCIES ##
     // Mods your code will directly use or interact with.
     // ----------------------------------------------------------------
-//    implementation fg.deobf("curse.maven:parties-358243:${parties_file_id}")
-//    implementation fg.deobf("io.redspace.ironsspellbooks:irons_spellbooks:${irons_spells_version}")
+    implementation fg.deobf("curse.maven:hardcore-revival-274036:${hardcore_revival_file_id}")
+    implementation fg.deobf("io.redspace.ironsspellbooks:irons_spellbooks:${irons_spells_version}")
 //    implementation fg.deobf("curse.maven:epic-fight-mod-405076:${epicfight_file_id}")
-//    implementation fg.deobf("curse.maven:hardcore-revival-274036:${hardcore_revival_file_id}")
 
     // ----------------------------------------------------------------
     // ## TRANSITIVE DEPENDENCIES (LIBRARIES) ##
@@ -171,17 +186,22 @@ dependencies {
     // ----------------------------------------------------------------
 
 //    // (Iron's Spells N Spellbooks)
-//    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
-//    runtimeOnly fg.deobf("top.theillusivec4.caelus:caelus-forge:${caelus_version}")
-//    runtimeOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}")
-//    runtimeOnly fg.deobf("software.bernie.geckolib:geckolib-forge-${geckolib_version}")
+    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
+    runtimeOnly fg.deobf("top.theillusivec4.caelus:caelus-forge:${caelus_version}")
+    runtimeOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}")
+    runtimeOnly fg.deobf("software.bernie.geckolib:geckolib-forge-${geckolib_version}")
 
     // (Hardcore Revival)
     // Forge: implementation "net.blay09.mods:balm-forge:${balm_version}"
+    implementation fg.deobf("curse.maven:balm-531761:6588893")
+//    implementation "net.blay09.mods:balm-forge:${balm_version}"
+//    runtimeOnly "net.blay09.mods:balm-forge:${balm_version}"
 //    implementation("net.blay09.mods:balm-forge:${balm_version}") {
 ////        exclude(group: "net.blay09.mods", module: "shared-bridge")
 //        changing = balm_version.endsWith("SNAPSHOT")
 //    }
+
+    download "software.bernie.geckolib:geckolib-forge-${geckolib_version}"
 
     // ----------------------------------------------------------------
     // ## DEVELOPMENT-TIME DEPENDENCIES ##
@@ -246,6 +266,14 @@ dependencies {
 //    runtimeOnly fg.deobf("curse.maven:mouse-tweaks-60089:4581240")
 }
 
+mixin {
+    add sourceSets.main, "mixins.oa.refmap.json"
+    config "mixins.oa.json"
+
+    debug.verbose = true
+    debug.export = true
+}
+
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 // When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
@@ -297,6 +325,12 @@ tasks.named('jar', Jar).configure {
 // tasks.named('publish').configure {
 //     dependsOn 'reobfJar'
 // }
+
+
+task fetchLibrary(type: Copy) {
+    from configurations.download
+    into "$buildDir/libs"
+}
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {

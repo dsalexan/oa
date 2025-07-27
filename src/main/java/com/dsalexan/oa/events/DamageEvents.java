@@ -10,10 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
@@ -32,7 +28,7 @@ public class DamageEvents {
     public static void onLivingHurt_Thorns(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
 
-        double thornsMultiplier = player.getAttributeValue(ModAttributes.THORNS.get());
+        double thornsMultiplier = player.getAttributeValue(AttributeRegistry.THORNS.get());
         if (thornsMultiplier <= 0) return;
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
@@ -62,7 +58,7 @@ public class DamageEvents {
 
         // Find nearby party members that can protect (using centralized logic)
         List<ServerPlayer> validProtectors = PartyEffectsManager.findPartyMembersInRange(targetPlayer, CommonConfig.damageAbsorptionRange, protector -> {
-            return protector.getAttributeValue(ModAttributes.DAMAGE_ABSORPTION.get()) > 0;
+            return protector.getAttributeValue(AttributeRegistry.DAMAGE_ABSORPTION.get()) > 0;
         });
         if (validProtectors.isEmpty()) return;
 
@@ -73,7 +69,7 @@ public class DamageEvents {
 
         float totalAbsorbed = 0f;
         for (ServerPlayer protector : validProtectors) {
-            double damageAbsorptionValue = protector.getAttributeValue(ModAttributes.DAMAGE_ABSORPTION.get());
+            double damageAbsorptionValue = protector.getAttributeValue(AttributeRegistry.DAMAGE_ABSORPTION.get());
 
             float absorbed = (float)(originalDamage * damageAbsorptionValue);
             if (absorbed <= 0) continue;

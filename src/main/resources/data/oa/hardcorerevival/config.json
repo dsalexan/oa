@@ -1,0 +1,45 @@
+{
+  "revivalCost":[
+    {"item":"minecraft:diamond","count":300}
+  ],
+  "prerequisiteItem":"minecraft:totem_of_undying",
+  "rescueDistance":3.0,
+  "rescueActionTicks":40,
+  "reviveCooldown":60,
+  "instantDeathSources":["minecraft:fall","minecraft:starvation"],
+  "postReviveGrace":{
+    "duration":10,
+    "incomingDamageMultiplier":0.1,
+    "outgoingDamageMultiplier":0.1,
+    "fightingMovementSpeedMultiplier": 0.1,
+    "fleeingMovementSpeedMultiplier": 2
+  },
+  "allowAcceptingFate":true,
+  "acceptFateDelay":5,
+  "respawnEffects":[
+    {"id":"minecraft:weakness","duration":200,"amplifier":1}
+  ],
+  "glowOnKnockout":true,
+  "ghost":{
+    "attributeMultiplier":1.2,
+    "maxWanderRadius":50,
+    "stasisRadius":100,
+    "ghostAggroRadius":5,
+    "ghostAggroDelay":10,
+    "phasingDuration":3,
+    "phasingCooldown":30,
+    "dropChance":0.5,
+    "usePlayerSkin":true,
+    "variantTextures":[
+      "yourmod:textures/entity/ghost_variant1.png",
+      "yourmod:textures/entity/ghost_variant2.png"
+    ]
+  },
+  "soundMappings":{
+    "KO_START":"yourmod:sounds/ko_start",
+    "GHOST_SPAWN":"yourmod:sounds/ghost_spawn",
+    "REVIVE_START":"yourmod:sounds/revive_start",
+    "REVIVE_SUCCESS":"yourmod:sounds/revive_success",
+    "REVIVE_FAIL":"yourmod:sounds/revive_fail"
+  }
+}
