@@ -85,30 +85,40 @@
 
 ---
 
-## 6. Ghost-Entity Death Marker
+## 6. The Revenant
 
-- **Spawn & Absorb**
-    - [ ] Spawn `GhostEntity` at death spot when timer expires or fate accepted
-    - [ ] Absorb items “lost” to void/lava/cactus/etc. into its inventory
 
-- **Attribute Scaling & Armament**
-    - [ ] Copy **every** player attribute (`maxHealth`, `attackDamage`, `armor`, `movementSpeed`, etc.) × configurable **attributeMultiplier** (default 1.2)
-    - [ ] Equip a **spectral copy** of the most-used weapon (if not destroyed)—not dropped on ghost death
+### 🧬 Spawning & Absorption
+- [ ] Hook into `LivingDeathEvent` to snapshot inventory
+- [ ] Spawn `GhostEntity` at death point after timer or confirmation
+- [ ] Absorb dropped/lost items from death scene
+- [ ] Track dropped item despawn timers by chunk
 
-- **Visual Variants**
-    - [ ] Configurable ghost model/texture variants
-    - [ ] Optionally render ghost using the deceased’s player skin
+### 📈 Attribute Scaling & Equipment
+- [ ] Scale ghost stats from player attributes × multiplier
+- [ ] Equip ghost with spectral version of key weapon
+- [ ] Boost ghost based on absorbed item “value”
 
-- **Passive-Until-Provoked Behavior**
-    - [ ] Passive by default—won’t attack unless attacked or a player remains within `ghostAggroRadius` (default 5 blocks) for > `ghostAggroDelay` (default 10 s)
-    - [ ] Wander within `maxWanderRadius` (default 50 blocks)
-    - [ ] Phase through walls for `phasingDuration` (default 3 s) with a `phasingCooldown` (default 30 s)
-    - [ ] Stasis: never despawns; AI sleeps when no player within `stasisRadius` (default 100 blocks)
+### 🧠 Behavior Logic
+- [ ] Passive until provoked (via attack or proximity delay)
+- [ ] Wander within `maxWanderRadius`
+- [ ] Phase through blocks with cooldown
+- [ ] Sleep AI when no player within `stasisRadius`
 
-- **Drops on Death**
-    - [ ] On player-kill, each contained stack has a per-item `dropChance` (default 50 %) to drop
+### 💀 Death & Drops
+- [ ] Drop items with per-item `dropChance` on ghost death
+- [ ] Add visual/audio feedback for dropped ghost loot
 
-_All ghost values are fully configurable via datapack/JSON._
+## 🎨 Visuals & Rendering
+- [ ] Support multiple ghost models/textures (configurable)
+- [ ] Optionally use deceased player’s skin
+- [ ] Add transparency, glow, or other ghost effects
+
+
+## ⚙️ Config & Datapack Integration
+- [ ] `ghost_config.json` with all behavior/stats settings
+- [ ] Optional `item_power_values.json` for fine-tuned item value mapping
+
 
 ---
 

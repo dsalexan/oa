@@ -3,6 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
     id 'org.spongepowered.mixin' version '0.7.+'
     id 'java'
 }
@@ -33,6 +34,7 @@ minecraft {
     // Use non-default mappings at your own risk. They may not always work.
     // Simply re-run your setup task after changing the mappings to update your workspace.
     mappings channel: mapping_channel, version: mapping_version
+    mappings channel: parchment_mapping_channel, version: parchment_mapping_version
 
     // When true, this property will have all Eclipse/IntelliJ IDEA run configurations run the "prepareX" task for the given run configuration before launching the game.
     // In most cases, it is not necessary to enable.
@@ -178,6 +180,8 @@ dependencies {
     // ----------------------------------------------------------------
     implementation fg.deobf("curse.maven:hardcore-revival-274036:${hardcore_revival_file_id}")
     implementation fg.deobf("io.redspace.ironsspellbooks:irons_spellbooks:${irons_spells_version}")
+    implementation fg.deobf("curse.maven:apothic-attributes-898963:${apothic_attributes_file_id}")
+    implementation fg.deobf("curse.maven:mekanism-268560:${mekanism_file_id}")
 //    implementation fg.deobf("curse.maven:epic-fight-mod-405076:${epicfight_file_id}")
 
     // ----------------------------------------------------------------
@@ -193,7 +197,7 @@ dependencies {
 
     // (Hardcore Revival)
     // Forge: implementation "net.blay09.mods:balm-forge:${balm_version}"
-    implementation fg.deobf("curse.maven:balm-531761:6588893")
+    implementation fg.deobf("curse.maven:balm-531761:${balm_file_id}")
 //    implementation "net.blay09.mods:balm-forge:${balm_version}"
 //    runtimeOnly "net.blay09.mods:balm-forge:${balm_version}"
 //    implementation("net.blay09.mods:balm-forge:${balm_version}") {
@@ -202,6 +206,9 @@ dependencies {
 //    }
 
     download "software.bernie.geckolib:geckolib-forge-${geckolib_version}"
+
+    // (Apothic Attributes)
+    implementation fg.deobf("curse.maven:placebo-283644:${placebo_file_id}")
 
     // ----------------------------------------------------------------
     // ## DEVELOPMENT-TIME DEPENDENCIES ##
@@ -289,7 +296,8 @@ tasks.named('processResources', ProcessResources).configure {
             irons_spells_version: irons_spells_version,
             epicfight_file_id: epicfight_file_id,
             hardcore_revival_file_id: hardcore_revival_file_id,
-            parties_file_id: parties_file_id,
+            apothic_attributes_file_id: apothic_attributes_file_id,
+            mekanism_file_id: mekanism_file_id,
             // Iron's Spells N SpellBooks dependencies
             curios_version         : curios_version,
             caelus_version         : caelus_version,

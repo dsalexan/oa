@@ -6,5 +6,9 @@
   "oa.party.protection.active": "Party Protection Active",
   "oa.party.protection.protectors": "%1$d protector(s) nearby",
 
-  "spell.oa.revivify": "Revivify"
+  "spell.oa.revivify": "Revivify",
+
+  "item.mekanism.steel_ingot": "Ferrocarbon Ingot",
+  "item.mekanism.dust_steel": "Ferrocarbon Dust",
+  "block.mekanism.steel_block": "Block of Ferrocarbon"
 }
